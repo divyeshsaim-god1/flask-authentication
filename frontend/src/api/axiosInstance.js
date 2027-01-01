@@ -1,6 +1,8 @@
 
-
 import axios from 'axios'
+
+
+// Axios instance configuration
 
 const api = axios.create({
 
@@ -16,24 +18,50 @@ const api = axios.create({
 
 })
 
+// cookie reading helper function
+function getCookie(name) {
+  
+  const cookies = document.cookie.split(';')
+
+  for (let cookie of cookies) {
+    const [key, ...valueParts] = cookie.trim().split('=')
+
+    if (key === name) {
+      return decodeURIComponent(valueParts.join('='))
+    }
+  }
+
+  return null
+}
+
+
 // REQUEST INTERCEPTOR
 
 api.interceptors.request.use(
 
   (config) => {
 
-    console.log("Request:", config.method, config.url)
+    const method = config.method?.toLowerCase()
+
+    const csrfRequiredMethods = [
+      'post', 'put', 'patch', 'delete'
+    ]
+
+    if (csrfRequiredMethods.includes(method)) {
+
+      const csrfToken = getCookie('csrf_token')
+
+      if (csrfToken) {
+        config.headers['X-CSRF-Token'] = csrfToken
+      }
+    }
 
     return config
-
   },
 
   (error) => {
-
     return Promise.reject(error)
-
   }
-
 )
 
 
