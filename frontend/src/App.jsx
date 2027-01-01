@@ -1,28 +1,42 @@
 import { useState } from "react";
+import api from './api/axiosInstance'
+
 
 function App() {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
+
+  const [message, setMessage] = useState("")
+
+  async function testConnection() {
+
+    try {
+
+      const response = await api.get('/csrf-token')
+
+      console.log(response.data)
+
+      setMessage("Successfully connected to Flask!")
+
+    } catch (error) {
+
+      console.log(error)
+
+      setMessage("Could not connect to Flask.")
+    }
+  }
 
   return (
-    <div>
-      <h1>Login Page</h1>
 
     <div>
-      <label>Email:</label>
-      <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="Enter your email" />
-      </div>
 
-      <div>
-        <label>Password:</label>
-        <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="enter password" />
-      </div>
+      <h1>React + Flask Integration</h1>
 
-      <h3>Your email: {email}</h3>
-      <h3>Password: {password}</h3>
+      <button onClick={testConnection}>
+        Test Flask Connection
+      </button>
+
+      <p>{message}</p>
     </div>
   )
 }
-
 
 export default App
