@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import api from './api/axiosInstance'
 
 
@@ -6,23 +6,44 @@ function App() {
 
   const [message, setMessage] = useState("")
 
-  async function testConnection() {
+  // automatic csrf token initialization on initial load
+  useEffect(() => {
 
-    try {
+    async function initializeCSRF() {
 
-      const response = await api.get('/csrf-token')
+      try {
 
-      console.log(response.data)
+        await api.get('/csrf-token')
 
-      setMessage("Successfully connected to Flask!")
+        console.log("CSRF token initialized successfully")
 
-    } catch (error) {
+      } catch (error) {
 
-      console.log(error)
-
-      setMessage("Could not connect to Flask.")
+        console.log('CSRF initialization failed:', error)
+      }
     }
-  }
+
+    initializeCSRF()
+  }, [])
+
+
+  // async function testConnection() {
+
+  //   try {
+
+  //     const response = await api.get('/csrf-token')
+
+  //     console.log(response.data)
+
+  //     setMessage("Successfully connected to Flask!")
+
+  //   } catch (error) {
+
+  //     console.log(error)
+
+  //     setMessage("Could not connect to Flask.")
+  //   }
+  // }
 
   // register function
   async function registerUser() {
@@ -53,9 +74,9 @@ function App() {
 
       <h1>React + Flask Integration</h1>
 
-      <button onClick={testConnection}>
+      {/* <button onClick={testConnection}>
         Test Flask Connection
-      </button> <br />
+      </button> <br /> */}
 
       <button onClick={registerUser}>
         Test Registration
