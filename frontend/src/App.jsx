@@ -1,90 +1,124 @@
-import { useState, useEffect } from "react";
-import api from './api/axiosInstance'
+import {useState, useEffect } from "react";
+import api from './api/axiosInstance';
 
 
 function App() {
 
-  const [message, setMessage] = useState("")
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  // automatic csrf token initialization on initial load
+  // Registration form states
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+
+  // Automatic CSRF token initialization
   useEffect(() => {
 
     async function initializeCSRF() {
 
       try {
 
-        await api.get('/csrf-token')
+        await api.get('/csrf-token');
 
-        console.log("CSRF token initialized successfully")
+        console.log("CSRF token initialized successfully");
 
       } catch (error) {
+        console.log("CSRF initialization failed:", error);
 
-        console.log('CSRF initialization failed:', error)
       }
     }
 
-    initializeCSRF()
-  }, [])
+    initializeCSRF();
+  }, []);
 
+  // Registration function
+  async function registerUser(event) {
 
-  // async function testConnection() {
+    event.preventDefault();
 
-  //   try {
-
-  //     const response = await api.get('/csrf-token')
-
-  //     console.log(response.data)
-
-  //     setMessage("Successfully connected to Flask!")
-
-  //   } catch (error) {
-
-  //     console.log(error)
-
-  //     setMessage("Could not connect to Flask.")
-  //   }
-  // }
-
-  // register function
-  async function registerUser() {
+    setLoading(true);
 
     try {
 
       const response = await api.post('/register', {
-        name: 'Test User',
-        email: 'csrf_test_2027@example.com',
-        password: 'test@123'
-      })
+        name: name,
+        email: email,
+        password: password
+      });
 
-      console.log(response.data)
+      console.log(response.data);
 
-      setMessage("Registration successful!")
+      setMessage("Registration successful!");
+
+      setName("");
+      setEmail("");
+      setPassword("");
 
     } catch (error) {
+      console.log(error.response?.data);
 
-      console.log(error.response?.data)
+      const errorMessage = error.response?.data?.error || "Something went wrong. Please try again.";
 
-      setMessage("Registration failed.")
+      setMessage(errorMessage);
+
+    } finally {
+      setLoading(false);
     }
   }
 
   return (
-
     <div>
 
-      <h1>React + Flask Integration</h1>
+      <h1>Create an Account</h1>
 
-      {/* <button onClick={testConnection}>
-        Test Flask Connection
-      </button> <br /> */}
+      <form onSubmit={registerUser}>
 
-      <button onClick={registerUser}>
-        Test Registration
-      </button>
+        <div>
+          <label>Name:</label>
+
+          <input
+           type="text" 
+           value={name}
+           onChange={(event) => setName(event.target.value)}
+           required
+          />
+        </div> <br />
+
+        <div>
+          <label>Email:</label>
+
+          <input 
+            type="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            required
+          />
+        </div>
+        <br />
+
+        <div>
+
+          <label>Password:</label>
+
+          <input
+            type="password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            required
+          />
+        </div>
+        <br />
+
+        <button type="submit" disabled={loading}>
+          {loading ? "Registering..." : "Register"}
+        </button>
+      </form>
 
       <p>{message}</p>
     </div>
-  )
+  );
 }
 
-export default App
+export default App;
